@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ case.id }} · {{ case.vendor_name }}{% endblock %}
+{% block body %}
+{% set c = result.counts or {} %}
+<div class="row between" style="margin-bottom:18px;align-items:flex-start">
+  <div>
+    <div class="faint small"><a href="/">Dashboard</a> / {{ case.id }}</div>
+    <h1>{{ case.vendor_name }}</h1>
+    <div class="row small"><span class="status st-{{ case.status }}">{{ case.status }}</span>
+      {% if case.sub_status in ('awaiting_vendor','internal_review') %}<span class="muted">{{ 'awaiting vendor' if case.sub_status=='awaiting_vendor' else 'internal review' }}</span>{% endif %}
+      <span class="faint">· {{ case.run_count }} run{{ 's' if case.run_count != 1 }} · opened {{ case.created_at|ts }}</span></div>
+  </div>
+  <div class="row"><a class="btn" href="/runs/{{ latest.id }}">Replay latest run</a></div>
+</div>
+
+{% if case.status == 'running' %}<div class="notice mb">A run is in progress. <a href="/runs/{{ latest.id }}">Watch it live →</a></div>{% endif %}
+
+<div class="grid caselay">
+<div>
+  {% if result.status %}
+  <div class="card decision {{ result.status }} mb">
+    <div class="row between"><div><div class="faint small">Latest decision · run {{ latest.run_no }}</div><div class="big">{{ result.status }}</div></div>
+      <div style="text-align:right"><div class="faint small">Next step owner</div><b>{{ result.owner }}</b></div></div>
+    <div class="mt">{{ result.headline }}</div>
+    <div class="faint small" style="margin-top:4px">Rule applied: {{ result.rule }} · {{ result.seconds }} s · documents read by {{ result.engine }}</div>
+    {% if result.vendor_id %}<div class="mt"><span class="pill" style="color:var(--ok)">Vendor record {{ result.vendor_id }} created</span></div>{% endif %}
+  </div>
+  {% set issues = result.checks|selectattr('status','in',['fail','warn'])|list %}
+  <div class="card mb">
+    <h2>Why: {{ issues|length }} issue{{ 's' if issues|length != 1 }} out of {{ result.checks|length }} checks</h2>
+    {% for i in issues %}
+    <div class="issue"><div class="row between"><div><span class="mono faint">{{ i.id }}</span> <b>{{ i.name }}</b></div><span class="sev sev-{{ i.severity }}">{{ i.severity }}</span></div>
+      <div class="muted small">{{ i.detail }}</div>
+      {% if i.fix %}<div class="fixline">Ask the vendor: {{ i.fix }}</div>{% endif %}
+      {% if i.review_q %}<div class="revline">Reviewer question: {{ i.review_q }}</div>{% endif %}</div>
+    {% else %}<p class="muted">Every check passed. <a href="/runs/{{ latest.id }}">See all {{ result.checks|length }} checks with evidence →</a></p>{% endfor %}
+    {% if issues %}<p class="small"><a href="/runs/{{ latest.id }}">See all {{ result.checks|length }} checks with evidence →</a></p>{% endif %}
+  </div>
+  <div class="card mb">
+    <div class="row between"><h2 style="margin:0">Message to vendor</h2>
+      {% if latest.id in sent %}<span class="pill" style="color:var(--ok)">✓ Marked as sent</span>
+      {% else %}<button class="btn sm primary" onclick="fetch('/api/cases/{{ case.id }}/runs/{{ latest.id }}/send',{method:'POST'}).then(()=>location.reload())">Approve & mark as sent</button>{% endif %}</div>
+    <div class="mail mt"><div class="hd"><div><span>To</span>{{ result.email.to }}</div><div><span>Subject</span>{{ result.email.subject }}</div></div><pre>{{ result.email.body }}</pre></div>
+    {% if result.internal %}<h2 class="mt">Internal note</h2>
+    <div class="mail"><div class="hd"><div><span>To</span>{{ result.internal.to }}</div><div><span>Subject</span>{{ result.internal.subject }}</div></div><pre>{{ result.internal.body }}</pre></div>{% endif %}
+    <p class="faint small">Drafts are built from each failed rule's plain-language fix, so the vendor gets one complete list. Sending is simulated: approving records it in the audit log.</p>
+  </div>
+  {% elif result.error %}<div class="card decision rejected mb"><div class="big">Run failed</div><div class="mono small">{{ result.error }}</div></div>{% endif %}
+
+  {% if case.status in ('pending','rejected','error') %}
+  <div class="card mb" id="resubmit">
+    <h2>Resubmission</h2>
+    <p class="muted small" style="margin-top:-6px">When the vendor sends corrected documents, upload them here. The same case re-runs; anything not re-uploaded carries over from run {{ latest.run_no }}.</p>
+    <form id="rs">
+      <div class="drops">{% for slot,label in slots.items() %}<div class="drop" id="drop-{{ slot }}"><b>{{ label }}</b><input type="file" name="{{ slot }}" accept=".pdf,.png,.jpg,.jpeg"><div class="fn">{% if files.get(slot) %}<span class="faint">current: {{ files[slot].split('/')[-1] }}</span>{% endif %}</div></div>{% endfor %}</div>
+      <div class="row between mt">
+        {% if sample and sample.has_fix %}<button type="button" class="btn sm" id="loadfix" data-key="{{ sample.key }}">Load the vendor's corrected files (sample)</button>{% else %}<span></span>{% endif %}
+        <button class="btn primary" id="rsgo">Re-run with corrections →</button></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div>
+  <div class="card mb"><h2>Submission</h2>
+    <dl class="kvs">
+      {% for k,l in [('legal_name','Legal name'),('trade_name','Trade name'),('entity_type','Entity'),('address','Address'),('state','State'),('gstin','GSTIN'),('pan','PAN'),('tax_id','VAT / EIN'),('account_holder','Account holder'),('account_number','Account no.'),('ifsc','IFSC'),('swift','SWIFT'),('contact_email','Contact'),('category','Category'),('annual_spend','Annual spend')] %}
+      {% if form.get(k) %}<dt>{{ l }}</dt><dd class="{{ 'mono' if k in ('gstin','pan','account_number','ifsc','tax_id','swift') }}">{{ form[k] }}</dd>{% endif %}{% endfor %}
+    </dl>
+  </div>
+  <div class="card mb"><h2>Documents (run {{ latest.run_no }})</h2>
+    {% for slot,path in files.items() %}{% set d = (result.documents or {}).get(slot, {}) %}
+    <div class="issue small"><div class="row between"><a href="/files/{{ latest.id }}/{{ slot }}" target="_blank">{{ slots.get(slot, slot) }}</a>
+      {% if d.doc_type %}<span class="pill" {% if d.doc_type != slot %}style="color:var(--warn)"{% endif %}>{{ d.doc_type.replace('_',' ') }}</span>{% endif %}</div>
+      <div class="faint">{{ path.split('/')[-2] }}/{{ path.split('/')[-1] }}{% if d.summary %} · {{ d.summary }}{% endif %}</div></div>
+    {% endfor %}
+  </div>
+  <div class="card mb"><h2>Run history</h2>
+    {% for r in runs %}{% set rr = r.result|fromjson %}
+    <div class="issue small row between"><div><a href="/runs/{{ r.id }}">Run {{ r.run_no }}</a> <span class="faint">· {{ r.started_at|ts }}</span></div><span class="status st-{{ rr.status or r.state }}">{{ rr.status or r.state }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="card"><h2>Audit log</h2>
+    <div class="tl">
+    {% for run_no, e in audit %}
+      {% if run_no is none %}<div><b>Message marked as sent</b> to {{ e.recipient }}<br><span class="t">{{ e.ts|ts }}</span></div>
+      {% else %}{% set p = e.payload|fromjson %}
+        {% if e.kind == 'log' %}<div>{{ p.text }}<br><span class="t">run {{ run_no }} · {{ e.ts|ts }}</span></div>
+        {% elif e.kind == 'doc' %}<div>Read {{ p.slot.replace('_',' ') }} as <b>{{ p.doc_type.replace('_',' ') }}</b> ({{ p.engine }})<br><span class="t">run {{ run_no }} · {{ e.ts|ts }}</span></div>
+        {% elif e.kind == 'stage_end' and p.n %}<div>{{ e.stage.replace('_',' ')|capitalize }}: {{ p.n }} checks, {{ p.fails }} issue{{ 's' if p.fails != 1 }}<br><span class="t">run {{ run_no }} · {{ e.ts|ts }}</span></div>
+        {% elif e.kind == 'decision' %}<div><b>Decision: {{ p.status }}</b> · {{ p.headline }}<br><span class="t">run {{ run_no }} · {{ e.ts|ts }}</span></div>
+        {% elif e.kind == 'error' %}<div><b>Error</b> {{ p.text }}<br><span class="t">run {{ run_no }} · {{ e.ts|ts }}</span></div>{% endif %}
+      {% endif %}
+    {% endfor %}
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const rs = document.getElementById('rs');
+if (rs) {
+  const show = i => { const b = i.closest('.drop'), f = i.files[0]; if (f) { b.classList.add('has'); b.querySelector('.fn').textContent = '📎 ' + f.name; } };
+  rs.querySelectorAll('input[type=file]').forEach(i => i.addEventListener('change', () => show(i)));
+  const lf = document.getElementById('loadfix');
+  if (lf) lf.onclick = async () => {
+    const s = (await (await fetch('/api/samples')).json()).find(x => x.key === lf.dataset.key);
+    for (const [slot, fn] of Object.entries(s.fix_files)) {
+      const blob = await (await fetch(`/samples/${s.key}/fix/${fn}`)).blob();
+      const dt = new DataTransfer(); dt.items.add(new File([blob], `${s.key}__fix__${fn}`, { type: 'application/pdf' }));
+      const inp = rs.elements[slot]; inp.files = dt.files; show(inp);
+    }
+    lf.textContent = 'Corrected files attached ✓';
+  };
+  rs.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = document.getElementById('rsgo'); b.disabled = true; b.textContent = 'Starting…';
+    const r = await fetch('/api/cases/{{ case.id }}/resubmit', { method: 'POST', body: new FormData(rs) });
+    location.href = (await r.json()).url;
+  });
+}
+</script>
+{% endblock %}

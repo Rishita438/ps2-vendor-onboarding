@@ -1,0 +1,30 @@
+{
+  "form": {
+    "legal_name": "Brightline Logistics Pvt Ltd",
+    "trade_name": "Brightline",
+    "entity_type": "Private Limited",
+    "country": "India",
+    "address": "42, 2nd Cross, Peenya Industrial Area, Bengaluru",
+    "state": "Karnataka",
+    "postal_code": "560058",
+    "contact_name": "Ananya Rao",
+    "contact_email": "ananya.rao@brightline-logistics.in",
+    "contact_phone": "+91 98450 11223",
+    "gstin": "29AAECB4821K1ZJ",
+    "pan": "AAECB4821K",
+    "tax_id": "",
+    "account_holder": "Brightline Logistics Pvt Ltd",
+    "account_number": "50200012345678",
+    "ifsc": "HDFC0001234",
+    "swift": "",
+    "category": "Logistics",
+    "annual_spend": 3600000
+  },
+  "files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "bank_proof": "bank_proof.pdf",
+    "incorporation_certificate": "incorporation_certificate.pdf",
+    "insurance_certificate": "insurance_certificate.pdf"
+  },
+  "fix_files": {}
+}

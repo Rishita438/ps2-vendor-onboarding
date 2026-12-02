@@ -1,0 +1,10 @@
+[
+  {"vendor_id": "V-1001", "legal_name": "Coastal Traders Private Limited", "gstin": "27AAICC1188D1ZR", "pan": "AAICC1188D",
+   "account_number": "918020045671234", "ifsc": "UTIB0000456", "approved_on": "2025-08-14"},
+  {"vendor_id": "V-1002", "legal_name": "Deccan Office Supplies Pvt Ltd", "gstin": "36AADCD2204E1ZB", "pan": "AADCD2204E",
+   "account_number": "50100233418876", "ifsc": "HDFC0000521", "approved_on": "2025-11-02"},
+  {"vendor_id": "V-1003", "legal_name": "Ganga Facility Services LLP", "gstin": "07AAKFG6612P1ZX", "pan": "AAKFG6612P",
+   "account_number": "38291004455", "ifsc": "SBIN0004567", "approved_on": "2026-02-19"},
+  {"vendor_id": "V-1004", "legal_name": "Meridian Cloud Solutions Pvt Ltd", "gstin": "29AAGCM9081B1ZB", "pan": "AAGCM9081B",
+   "account_number": "777705123456", "ifsc": "ICIC0001122", "approved_on": "2026-06-30"}
+]

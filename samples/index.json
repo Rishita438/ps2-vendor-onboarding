@@ -1,0 +1,32 @@
+[
+  {
+    "key": "happy_path",
+    "title": "Happy path: Brightline Logistics",
+    "blurb": "Clean submission. The cheque spells the name differently; normalisation should match it.",
+    "has_fix": false
+  },
+  {
+    "key": "e1_hidden_pan_mismatch",
+    "title": "E1: Hidden identity mismatch (Kaveri Packaging)",
+    "blurb": "Every field is well-formed on its own. The PAN inside the GSTIN is not the PAN submitted.",
+    "has_fix": false
+  },
+  {
+    "key": "e2_plausible_but_unusual",
+    "title": "E2: Plausible but unusual (Sahyadri Engineering)",
+    "blurb": "GSTIN is from Maharashtra while the office is in Karnataka, and the cheque is in the director's own name.",
+    "has_fix": false
+  },
+  {
+    "key": "e3_wrong_and_expired_docs",
+    "title": "E3: Wrong and expired documents (Lumen IT Services)",
+    "blurb": "The 'GST certificate' is actually an invoice and the insurance expired in October. Fix with the resubmission sample.",
+    "has_fix": true
+  },
+  {
+    "key": "e4_duplicate_bank_account",
+    "title": "E4: Duplicate bank account (Northstar Supplies)",
+    "blurb": "Looks clean, but the bank account already belongs to an approved vendor under another name.",
+    "has_fix": false
+  }
+]

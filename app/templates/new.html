@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% set active='new' %}
+{% block title %}New submission{% endblock %}
+{% block body %}
+<h1>New vendor submission</h1>
+<p class="sub">This is the form a vendor fills in. Load a sample to pre-fill it with realistic test data and real PDF uploads, or enter your own.</p>
+<div class="grid intake">
+  <div>
+    <h3>Demo scenarios</h3>
+    {% for s in samples %}
+    <div class="sample" data-key="{{ s.key }}"><b>{{ s.title }}</b><span>{{ s.blurb }}</span></div>
+    {% endfor %}
+    <p class="faint small">All companies, people and numbers are fictional. Sample PDFs are marked "for testing only".</p>
+  </div>
+  <form class="card" id="intake" enctype="multipart/form-data">
+    <input type="hidden" name="scenario" id="scenario">
+    <fieldset><legend>Company</legend><div class="fields">
+      <label class="f w2">Legal name<input name="legal_name" required></label>
+      <label class="f">Trade name<input name="trade_name"></label>
+      <label class="f">Entity type<select name="entity_type">{% for e in ['Private Limited','Public Limited','LLP','Partnership','Proprietorship'] %}<option>{{ e }}</option>{% endfor %}</select></label>
+      <label class="f">Country<select name="country">{% for c in ['India','United Kingdom','Germany','France','Netherlands','Singapore','United States'] %}<option>{{ c }}</option>{% endfor %}</select></label>
+      <label class="f">State<input name="state" placeholder="e.g. Karnataka"></label>
+      <label class="f w2">Registered address<input name="address"></label>
+      <label class="f">PIN / postal code<input name="postal_code"></label>
+    </div></fieldset>
+    <fieldset><legend>Contact</legend><div class="fields">
+      <label class="f">Name<input name="contact_name"></label>
+      <label class="f">Email<input name="contact_email" type="email"></label>
+      <label class="f">Phone<input name="contact_phone"></label>
+    </div></fieldset>
+    <fieldset><legend>Tax registration</legend><div class="fields">
+      <label class="f">GSTIN (India)<input name="gstin" class="mono" maxlength="15"></label>
+      <label class="f">PAN (India)<input name="pan" class="mono" maxlength="10"></label>
+      <label class="f">VAT / EIN (outside India)<input name="tax_id" class="mono"></label>
+    </div></fieldset>
+    <fieldset><legend>Bank details</legend><div class="fields">
+      <label class="f">Account holder name<input name="account_holder"></label>
+      <label class="f">Account number<input name="account_number" class="mono"></label>
+      <label class="f">IFSC (India)<input name="ifsc" class="mono" maxlength="11"></label>
+      <label class="f">SWIFT / BIC (outside India)<input name="swift" class="mono"></label>
+    </div></fieldset>
+    <fieldset><legend>Commercial</legend><div class="fields">
+      <label class="f">Category<select name="category">{% for c in ['Goods','Logistics','IT Services','Services','Facility Services','Consulting'] %}<option>{{ c }}</option>{% endfor %}</select></label>
+      <label class="f">Expected annual spend (INR)<input name="annual_spend" type="number" min="0"></label>
+    </div></fieldset>
+    <fieldset><legend>Documents</legend><div class="drops">
+      {% for slot,label in slots.items() %}
+      <div class="drop" id="drop-{{ slot }}"><b>{{ label }}</b><input type="file" name="{{ slot }}" accept=".pdf,.png,.jpg,.jpeg"><div class="fn"></div></div>
+      {% endfor %}
+    </div><p class="faint small">Which documents are required depends on country, entity type, category and spend. The process works that out.</p></fieldset>
+    <div class="row between"><span class="faint small" id="msg"></span><button class="btn primary" id="go">Run onboarding check →</button></div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/intake.js"></script>{% endblock %}

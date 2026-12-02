@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% set active='dash' %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="row between" style="margin-bottom:18px">
+  <div><h1>Onboarding dashboard</h1><p class="sub" style="margin:0">Every submission, its status, and who owns the next step.</p></div>
+  <div class="row">
+    <form method="post" action="/api/reset" onsubmit="return confirm('Clear all cases and reset the vendor master to its seed data?')"><button class="btn sm">Reset demo data</button></form>
+    <a class="btn primary" href="/new">+ New submission</a>
+  </div>
+</div>
+<div class="grid kpis">
+  <div class="card kpi"><div class="n">{{ all_count }}</div><div class="l">Cases</div><div class="s">{{ total_runs }} runs in total</div></div>
+  <div class="card kpi"><div class="n" style="color:var(--ok)">{{ counts.approved }}</div><div class="l">Approved</div><div class="s">vendor record created</div></div>
+  <div class="card kpi"><div class="n" style="color:var(--warn)">{{ counts.pending }}</div><div class="l">Pending</div><div class="s">{{ awaiting_vendor }} on vendor · {{ internal }} internal review</div></div>
+  <div class="card kpi"><div class="n" style="color:var(--bad)">{{ counts.rejected }}</div><div class="l">Rejected</div><div class="s">integrity checks failed</div></div>
+  <div class="card kpi"><div class="n">{{ avg if avg is not none else '–' }}<span style="font-size:14px;color:var(--ink3)">{{ ' s' if avg is not none }}</span></div><div class="l">Avg. run time</div><div class="s">vs. days by hand</div></div>
+</div>
+<div class="card" style="padding:14px 8px 6px">
+  <div class="tabs" style="padding:0 10px">
+    {% for key,label in [('', 'All'),('approved','Approved'),('awaiting_vendor','Awaiting vendor'),('internal_review','Internal review'),('rejected','Rejected')] %}
+    <a href="/?status={{ key }}" class="{{ 'on' if filter==key }}">{{ label }}</a>{% endfor %}
+  </div>
+  {% if cases %}
+  <table>
+    <thead><tr><th>Case</th><th>Vendor</th><th>Status</th><th>Outcome</th><th>Next step</th><th>Runs</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for c in cases %}{% set lr = latest.get(c.id) %}{% set res = (lr.result|fromjson) if lr and lr.result else {} %}
+      <tr class="link" onclick="location.href='/cases/{{ c.id }}'">
+        <td class="mono">{{ c.id }}</td>
+        <td><b>{{ c.vendor_name }}</b>{% if c.scenario %}<div class="faint small">sample: {{ c.scenario.replace('_',' ') }}</div>{% endif %}</td>
+        <td><span class="status st-{{ c.status }}">{{ c.status }}</span></td>
+        <td class="small">{{ c.headline or '' }}</td>
+        <td class="small muted">{{ res.owner or ('Running' if c.status=='running' else '') }}</td>
+        <td>{{ c.run_count }}</td>
+        <td class="small faint">{{ c.updated_at|ago }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p><b>No cases {{ 'in this view' if filter else 'yet' }}.</b></p>{% if not filter %}<p>Start with a sample submission: the happy path or one of the four edge cases.</p><a class="btn primary" href="/new">New submission</a>{% endif %}</div>
+  {% endif %}
+</div>
+<div class="card mt">
+  <div class="row between"><h2 style="margin:0">Vendor master</h2><span class="faint small">Seeded with 4 existing vendors; approvals are added here and used for duplicate checks</span></div>
+  <table class="mt"><thead><tr><th>ID</th><th>Legal name</th><th>GSTIN</th><th>Bank account</th><th>Approved</th><th>Source</th></tr></thead><tbody>
+  {% for v in vendors %}<tr><td class="mono">{{ v.vendor_id }}</td><td>{{ v.legal_name }}</td><td class="mono">{{ v.gstin }}</td><td class="mono">{{ v.account_number }} · {{ v.ifsc }}</td><td class="small">{{ v.approved_on }}</td>
+  <td class="small">{% if v.case_id %}<a href="/cases/{{ v.case_id }}">{{ v.case_id }}</a>{% else %}<span class="faint">seed data</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

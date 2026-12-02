@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Vendor Onboarding{% endblock %} · Onboarding Agent</title>
+<link rel="stylesheet" href="/static/app.css">
+</head><body>
+<header class="top"><div class="in">
+  <a class="brand" href="/" style="text-decoration:none"><span class="logo">V</span>Vendor Onboarding</a>
+  <nav class="nav">
+    <a href="/" class="{{ 'on' if active=='dash' }}">Dashboard</a>
+    <a href="/new" class="{{ 'on' if active=='new' }}">New submission</a>
+  </nav>
+  <div class="right">
+    {% if engine in ('claude','gemini') %}<span class="pill" style="color:var(--accent)" title="Documents are read by {{ engine|title }}"><span class="dot"></span>{{ engine|title }} extraction · {{ model }}</span>
+    {% else %}<span class="pill" title="No API key set: documents are read by the offline text parser"><span class="dot"></span>Offline document parser</span>{% endif %}
+  </div>
+</div></header>
+<main class="wrap">{% block body %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+</body></html>

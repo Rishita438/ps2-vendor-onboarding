@@ -1,0 +1,29 @@
+{
+  "form": {
+    "legal_name": "Northstar Supplies LLP",
+    "trade_name": "Northstar",
+    "entity_type": "LLP",
+    "country": "India",
+    "address": "14, Residency Road, Bengaluru",
+    "state": "Karnataka",
+    "postal_code": "560025",
+    "contact_name": "Imran Sheikh",
+    "contact_email": "imran@northstarsupplies.in",
+    "contact_phone": "+91 97411 20099",
+    "gstin": "29AAKFN3390R1ZB",
+    "pan": "AAKFN3390R",
+    "tax_id": "",
+    "account_holder": "Northstar Supplies LLP",
+    "account_number": "918020045671234",
+    "ifsc": "UTIB0000456",
+    "swift": "",
+    "category": "Goods",
+    "annual_spend": 4200000
+  },
+  "files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "bank_proof": "bank_proof.pdf",
+    "incorporation_certificate": "incorporation_certificate.pdf"
+  },
+  "fix_files": {}
+}

@@ -1,0 +1,29 @@
+{
+  "form": {
+    "legal_name": "Sahyadri Engineering Works Pvt Ltd",
+    "trade_name": "Sahyadri Engineering",
+    "entity_type": "Private Limited",
+    "country": "India",
+    "address": "88, Bommasandra Industrial Area, Bengaluru",
+    "state": "Karnataka",
+    "postal_code": "560099",
+    "contact_name": "Vikram Deshpande",
+    "contact_email": "vikram@sahyadri-engg.com",
+    "contact_phone": "+91 98220 77881",
+    "gstin": "27AAACS5521J1ZD",
+    "pan": "AAACS5521J",
+    "tax_id": "",
+    "account_holder": "Vikram Deshpande",
+    "account_number": "00981050012277",
+    "ifsc": "ICIC0000098",
+    "swift": "",
+    "category": "Goods",
+    "annual_spend": 2400000
+  },
+  "files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "bank_proof": "bank_proof.pdf",
+    "incorporation_certificate": "incorporation_certificate.pdf"
+  },
+  "fix_files": {}
+}

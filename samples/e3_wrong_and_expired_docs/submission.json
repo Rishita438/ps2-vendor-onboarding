@@ -1,0 +1,33 @@
+{
+  "form": {
+    "legal_name": "Lumen IT Services Pvt Ltd",
+    "trade_name": "Lumen IT",
+    "entity_type": "Private Limited",
+    "country": "India",
+    "address": "5th Floor, Prestige Tech Park, Marathahalli, Bengaluru",
+    "state": "Karnataka",
+    "postal_code": "560103",
+    "contact_name": "Sara Thomas",
+    "contact_email": "vendor-desk@lumenit.in",
+    "contact_phone": "+91 90080 33445",
+    "gstin": "29AAECL6604Q1ZW",
+    "pan": "AAECL6604Q",
+    "tax_id": "",
+    "account_holder": "Lumen IT Services Pvt Ltd",
+    "account_number": "39120045678",
+    "ifsc": "SBIN0040021",
+    "swift": "",
+    "category": "IT Services",
+    "annual_spend": 2200000
+  },
+  "files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "bank_proof": "bank_proof.pdf",
+    "incorporation_certificate": "incorporation_certificate.pdf",
+    "insurance_certificate": "insurance_certificate.pdf"
+  },
+  "fix_files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "insurance_certificate": "insurance_certificate.pdf"
+  }
+}

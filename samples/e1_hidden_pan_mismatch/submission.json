@@ -1,0 +1,29 @@
+{
+  "form": {
+    "legal_name": "Kaveri Packaging Pvt Ltd",
+    "trade_name": "",
+    "entity_type": "Private Limited",
+    "country": "India",
+    "address": "Plot 17, KIADB Industrial Area, Hosur Road, Bengaluru",
+    "state": "Karnataka",
+    "postal_code": "560100",
+    "contact_name": "Rohit Gowda",
+    "contact_email": "accounts@kaveripack.co.in",
+    "contact_phone": "+91 99001 45566",
+    "gstin": "29AAFCK7130M1Z5",
+    "pan": "AAFCK7310M",
+    "tax_id": "",
+    "account_holder": "Kaveri Packaging Private Limited",
+    "account_number": "1234002200456",
+    "ifsc": "KKBK0008061",
+    "swift": "",
+    "category": "Goods",
+    "annual_spend": 1500000
+  },
+  "files": {
+    "gst_certificate": "gst_certificate.pdf",
+    "bank_proof": "bank_proof.pdf",
+    "incorporation_certificate": "incorporation_certificate.pdf"
+  },
+  "fix_files": {}
+}

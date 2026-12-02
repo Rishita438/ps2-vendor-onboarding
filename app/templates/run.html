@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Run · {{ case.id }}{% endblock %}
+{% block body %}
+<div class="row between" style="margin-bottom:18px;align-items:flex-start">
+  <div>
+    <div class="faint small"><a href="/">Dashboard</a> / <a href="/cases/{{ case.id }}">{{ case.id }}</a> / run {{ run.run_no }}</div>
+    <h1>{{ form.legal_name }}</h1>
+    <div class="muted small">{{ form.entity_type }} · {{ form.country }}{% if form.state %} · {{ form.state }}{% endif %} · {{ form.category }}{% if run.run_no > 1 %} · <b>resubmission (run {{ run.run_no }})</b>{% endif %}</div>
+  </div>
+  <div class="row"><span id="live" class="status st-running">running</span><span class="faint small" id="clock"></span>
+  <a class="btn sm" href="/cases/{{ case.id }}">Open case →</a></div>
+</div>
+<div class="grid runlay">
+  <div class="card rail" id="rail">
+    {% for key,name,desc in stages %}
+    <div class="stage" data-stage="{{ key }}"><div class="ic"><span>{{ loop.index }}</span></div><div><div class="t">{{ name }}</div><div class="d">{{ desc }}</div></div><div class="cnt"></div></div>
+    {% endfor %}
+  </div>
+  <div>
+    <div id="decision"></div>
+    <div class="feed" id="feed"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>const RUN_ID = "{{ run.id }}", CASE_ID = "{{ case.id }}", STAGE_NAMES = {{ stages|map('list')|list|tojson }};</script><script src="/static/run.js"></script>{% endblock %}
